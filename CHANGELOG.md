@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026.12.0-dev
+## 2026.12.0
 
 - Preserve the standalone Core 10 compatibility gate and add four actual MIPI
   provider code-generation cases against the coordinated official Core 373.

@@ -59,7 +59,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/n-IA-hane/esphome-screenshot
-      ref: dev
+      ref: main
       path: esphome/components
     components: [esp_screenshot]
 
@@ -92,7 +92,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/n-IA-hane/esphome-screenshot
-      ref: dev
+      ref: main
       path: esphome/components
     components: [esp_screenshot]
 
@@ -369,14 +369,14 @@ An ordinary automation can call `esp_screenshot.capture` directly instead.
 
 For a remote checkout, use the Git source with `path: esphome/components` shown
 above. `main` is the default branch and `dev` is the development branch.
-For the coordinated VoIP Stack preview, use the screenshot commit in the
-[release source manifest](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.0-dev).
+For coordinated VoIP Stack 2026.12.0, use the screenshot commit in the
+[release source manifest](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.0).
 Standalone projects should pin an appropriate reviewed ref for their deployment.
 The native package also supports the standard remote package include:
 
 ```yaml
 packages:
-  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@dev
+  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@main
 ```
 
 The configured endpoint can be opened directly in a browser after capture:
