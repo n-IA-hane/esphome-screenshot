@@ -4,7 +4,7 @@
 It is an optional ESPHome component. It works independently of VoIP Stack and
 requires ESP-IDF and network connectivity. The default memory placement requires
 PSRAM; internal placement can be chosen explicitly for sufficiently small captures.
-Build with ESPHome 2026.10.0 or newer and Python 3.12 or newer.
+Build with ESPHome 2026.12.0 or newer and Python 3.12 or newer.
 The screenshot uses public display-owner APIs: a complete LVGL refresh, or
 coherent driver-owned framebuffer readback when the display advertises it.
 Home Assistant, VoIP Stack, Audio Stack and Intercom are not required. The
@@ -394,9 +394,9 @@ python -m esphome config examples/lvgl-s3.yaml
 python -m esphome compile examples/lvgl-s3.yaml
 ```
 
-CI runs the host checks and the ESP32-S3 SDK build with ESPHome 2026.10.0
-and 2026.12.0b3. The four coordinated MIPI code generation cases use
-2026.12.0b3 and its recommended ESP-IDF 6.1.1.
+CI uses ESPHome 2026.12.0b3 for host checks, the ESP32-S3 SDK build and
+the four coordinated MIPI code generation cases. This beta satisfies the
+2026.12.0 minimum and selects ESP-IDF 6.1.1.
 
 ## Verification
 

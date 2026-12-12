@@ -51,6 +51,7 @@ EspScreenshot = ns.class_("EspScreenshot", cg.Component)
 CaptureAction = ns.class_("CaptureAction", automation.Action)
 
 CONFIG_SCHEMA = cv.All(
+    cv.require_esphome_version(2026, 12, 0),
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(EspScreenshot),

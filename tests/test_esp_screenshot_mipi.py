@@ -201,3 +201,14 @@ def test_mipi_owner_capability_real_schema_codegen(tmp_path, selector, rotation)
     assert f"screen_capture->set_rotation(display::DISPLAY_ROTATION_{rotation}_DEGREES)" in main
     assert "#define USE_ESP_SCREENSHOT_MIPI" in defines
     assert "#define USE_ESP_SCREENSHOT_LVGL" not in defines
+
+
+def test_standalone_builder_minimum(screenshot_schema, monkeypatch):
+    cv = screenshot_schema.cv
+    schema = screenshot_schema.CONFIG_SCHEMA
+    monkeypatch.setattr(cv, "ESPHOME_VERSION", "2026.11.9")
+    with pytest.raises(cv.Invalid, match=r"at least ESPHome version 2026\.12\.0"):
+        schema({})
+    for version in ("2026.12.0b3", "2026.12.0"):
+        monkeypatch.setattr(cv, "ESPHOME_VERSION", version)
+        assert schema.validators[0]({}) == {}

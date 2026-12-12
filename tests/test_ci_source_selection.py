@@ -1,4 +1,4 @@
-"""Keep legacy compatibility and actual coordinated MIPI codegen as separate gates."""
+"""Use the same pinned ESPHome for standalone builds and coordinated MIPI codegen."""
 from pathlib import Path
 import ast
 import yaml
@@ -10,14 +10,12 @@ def test_real_mipi_job_uses_the_existing_source_authority_and_requires_four_case
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     assert all(step.get("with", {}).get("python-version") != "3.14.2"
                for job in workflow["jobs"].values() for step in job["steps"])
-    assert "esphome==2026.10.0" in (ROOT / "requirements-legacy.txt").read_text()
     assert "ab3a972e4143dc1e7255253b0943829ee3fae25b.tar.gz" in (
         ROOT / "requirements-dev.txt"
     ).read_text()
     for kind in ("host", "firmware"):
         gate = workflow["jobs"][kind]
-        assert set(gate["strategy"]["matrix"]["core"]) == {"legacy", "dev"}
-        assert any("requirements-${{ matrix.core }}.txt" in step.get("run", "")
+        assert any("requirements-dev.txt" in step.get("run", "")
                    for step in gate["steps"])
     job = workflow["jobs"]["mipi-codegen"]
     assert any("requirements-dev.txt" in step.get("run", "")

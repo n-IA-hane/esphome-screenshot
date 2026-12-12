@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Test both the original ESPHome 2026.10.0 standalone path and 2026.12.0b3.
-  Use the beta for coordinated MIPI code generation.
+- **Breaking change.** Screenshot requires ESPHome 2026.12.0 or newer.
+  Update the builder before rebuilding standalone firmware. CI uses
+  2026.12.0b3 for both standalone and coordinated checks.
 - Cover ESPHome's new native HTTP 503 mapping and preserve the screenshot
   endpoint's HTTP 410 and 503 responses across releases.
 

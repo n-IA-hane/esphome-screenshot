@@ -1,7 +1,7 @@
 # Compile-only example. Adapt display pins/model, PSRAM and Wi-Fi to your board.
 esphome:
   name: screenshot-lvgl-s3
-  min_version: 2026.10.0
+  min_version: 2026.12.0
   compile_process_limit: 2
 
 esp32:
