@@ -394,17 +394,16 @@ python -m esphome config examples/lvgl-s3.yaml
 python -m esphome compile examples/lvgl-s3.yaml
 ```
 
-The CI workflow runs host/schema checks and one actual ESP32-S3 SDK smoke build,
-with two compiler jobs and lower process priority. It does not flash hardware or
-qualify screenshots, acoustic behavior or panel DMA on a physical device.
+CI runs the host checks and the ESP32-S3 SDK build with ESPHome 2026.10.0
+and 2026.12.0b3. The four coordinated MIPI code generation cases use
+2026.12.0b3 and its recommended ESP-IDF 6.1.1.
 
 ## Verification
 
 The standalone tests exercise immutable HTTP-reader leases, failed-publication
 recovery, overlapping/incomplete LVGL rectangles, resource placement and capture
 status. Configuration/code-generation tests cover LVGL and P4 rotation settings.
-The P4 synchronized driver-copy tests remain with the Intercom provider. A single
-ESP32-S3 LVGL SDK smoke build checks real compilation and dependency integration.
+The P4 synchronized driver-copy tests remain with the Intercom provider.
 P4 schema/code-generation success is not a P4 SDK link or physical-panel test.
 These checks do not substitute for physical screenshots on the intended device.
 

@@ -15,8 +15,8 @@ static const char *const TAG = "esp_screenshot";
 
 static void send_http_status(AsyncWebServerRequest *request, const char *status,
                              const char *message) {
-  // ESPHome's wrapper maps unlisted numeric codes (including 410 and 503)
-  // to 500. Set these standard statuses through the public IDF HTTP API.
+  // The wrapper maps 410 to 500 and older cores also lack 503. Set the
+  // status through the public IDF API on every supported ESPHome version.
   auto *response = request->beginResponse(200, "text/plain", message);
   httpd_resp_set_status(*request, status);
   request->send(response);

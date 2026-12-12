@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Test both the original ESPHome 2026.10.0 standalone path and 2026.12.0b3.
+  Use the beta for coordinated MIPI code generation.
+- Cover ESPHome's new native HTTP 503 mapping and preserve the screenshot
+  endpoint's HTTP 410 and 503 responses across releases.
+
 ## 2026.12.0-dev
 
 - Preserve the standalone Core 10 compatibility gate and add four actual MIPI

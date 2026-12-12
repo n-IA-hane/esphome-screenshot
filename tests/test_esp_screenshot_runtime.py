@@ -121,6 +121,7 @@ def test_http_errors_survive_the_native_wrapper_status_mapping(tmp_path):
 #define HTTPD_409 "409 Conflict"
 #define HTTPD_422 "422 Unprocessable Entity"
 #define HTTPD_500 "500 Internal Server Error"
+#define HTTPD_503 "503 Service Unavailable"
 struct httpd_req_t {std::string status,type,body;};
 void httpd_resp_set_status(httpd_req_t *r,const char *status){r->status=status;}
 void httpd_resp_set_type(httpd_req_t *r,const char *type){r->type=type;}
