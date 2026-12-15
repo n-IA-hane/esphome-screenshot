@@ -12,48 +12,38 @@ You need ESPHome 2026.12.0 or newer, Python 3.12 or newer, ESP-IDF and
 a network connection. The default configuration uses PSRAM. For small
 screens you can also choose internal memory.
 
-## Capture the visible composition
+## Why use `lvgl_id` for a framebuffer screenshot?
 
-Configure `lvgl_id` with the existing LVGL component ID. Normally capture includes
-the normal, top and system layers and any video presented as an LVGL image.
-When that owner's display advertises public RGB565 framebuffer readback, the
-component selects it automatically. This captures the last driver-owned
-composition, including video drawn directly through that same display owner.
-It does not request an LVGL redraw, which could repaint over the visible video.
-The driver locks and copies its composed image; a busy or failed readback
-preserves the preceding JPEG and its identifier.
+**`lvgl_id` tells ESPHome which UI you want to capture.** During code generation,
+ESPHome checks which displays are attached to that LVGL instance and chooses
+how to capture the image based on what their drivers support.
 
-The normal LVGL backend supports RGB565 and RGB565_SWAPPED partial rendering
-without display offsets and checks complete pixel coverage before encoding.
-A paused LVGL instance must be resumed for this refresh-based path. Coherent
-readback can copy the last displayed composition while LVGL is paused. Official
-Display has no general framebuffer readback API, so a display without the
-advertised capability uses the normal LVGL path and cannot include producers
-drawing outside LVGL. Physical panel delivery is qualified separately.
+- **Framebuffer readback, for example on a P4 with a compatible MIPI DSI driver.**
+  If exactly one attached display advertises public RGB565 readback, the
+  screenshot copies the driver's last frame without asking LVGL to redraw.
+  This preserves video drawn directly into that frame and works even while
+  LVGL is paused.
+- **LVGL redraw, for example on the S3 SPI display below.** If no attached
+  display offers readback, the screenshot requests a full LVGL refresh.
+  It captures the normal, top and system layers and any video shown as an
+  LVGL image. Content drawn outside LVGL is absent. Resume LVGL before
+  capturing. This method requires partial rendering in `RGB565` or
+  `RGB565_SWAPPED` with no display offsets.
 
-Optional `rotation: 0`, `90`, `180` or `270` rotates only the output JPEG. It
-uses the existing capture buffer and does not alter the panel, touch or video.
-The default follows the display owner's logical orientation.
+### Multiple displays and older P4 configurations
 
-### Existing P4 configurations
+If several displays on the same LVGL instance offer readback, specify the
+display ID with `mipi_dsi_id` instead of `lvgl_id`. Use only one selector.
+The deprecated `mipi_dsi_id` option also works without LVGL when the selected
+display supports readback. Otherwise, exactly one LVGL instance must use it.
 
-`mipi_dsi_id` is accepted as a deprecated display selector. It uses public
-readback when advertised, otherwise it requires that display's unique LVGL
-owner. It retains the old output rotation unchanged. For example, with the
-display's logical rotation 270, screenshot
-rotation 0 follows the logical landscape screen; screenshot rotation 90
-adds a quarter turn to that image. Neither selector adds the owner's rotation
-again. Prefer `lvgl_id` in new configurations. If one LVGL owner has multiple
-readback-capable displays, use `mipi_dsi_id` to select the intended display.
-
-A display without either public readback or a unique LVGL owner receives a
-configuration error instead of a compile failure from a missing private method.
-Readback uses only `copy_frame_buffer_rgb565`, never a panel handle or a live
-framebuffer getter.
+For either selector, `rotation` applies only to the JPEG. The default `0`
+keeps the screen's logical orientation. Choose `90`, `180` or `270` for an
+additional turn, even if the display already has a rotation configured.
 
 ## Add to an existing firmware
 
-For an S3 display fully owned by LVGL:
+This [S3 example](examples/lvgl-s3.yaml) uses an LVGL instance named `lvgl_ui`.
 
 ```yaml
 external_components:
@@ -85,43 +75,15 @@ button:
           id: screen_capture
 ```
 
-On P4, select the existing LVGL instance that owns the display. A display
-advertising coherent readback selects that backend without another mode option:
+The [P4 example](examples/p4-mipi-dsi.yaml) uses `lvgl_id: ui` and reserves
+262144 bytes per JPEG slot. Keep your existing display driver. If it provides
+`copy_frame_buffer_rgb565` and advertises readback, no extra setting is needed.
 
-```yaml
-external_components:
-  - source:
-      type: git
-      url: https://github.com/n-IA-hane/esphome-screenshot
-      ref: dev
-      path: esphome/components
-    components: [esp_screenshot]
-
-esp_screenshot:
-  id: screen_capture
-  lvgl_id: ui  # ID of your existing LVGL component
-  rotation: 0
-  path: screen
-  quality: 85
-  max_jpeg_size: 262144
-  capture_id:
-    name: Screenshot ID
-  capture_status:
-    name: Screenshot status
-```
-
-The current coordinated P4 configuration explicitly loads the minimal
-upstream-aligned MIPI provider with this public copy capability. It includes
-UI drawing and directly committed renderer video in the same composed frame.
-Screenshot capture does not select a display fork, request a redraw, or create
-another display owner. Ordinary S3 LVGL capture uses the existing refresh path.
-
-Keep the same `button` block from the S3 example. Alternatively, include
-`packages/screenshot.yaml`, which exposes **Take screenshot** and
-the existing `take_screenshot` native API action for the component ID
-`screen_capture`. The package accepts `screenshot_id` when the component uses
-a different ID. Configure the capture backend, `capture_id` and
-`capture_status` on `esp_screenshot` in the main YAML.
+Use the button above or include [the screenshot package](packages/screenshot.yaml).
+The package adds **Take screenshot** and the `take_screenshot` native API
+action. It defaults to `screen_capture`. Pass `screenshot_id` if your component
+uses a different ID. Set the selector, `capture_id` and `capture_status` under
+`esp_screenshot` in the main YAML.
 
 A local button or another automation can call `esp_screenshot.capture` directly.
 The action requests capture and returns immediately. **The Screenshot ID changes
