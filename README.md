@@ -1,15 +1,16 @@
 # ESPHome Screenshot
 
-`esp_screenshot` takes an image on request and serves the last successful JPEG.
-It is an optional ESPHome component. It works independently of VoIP Stack and
-requires ESP-IDF and network connectivity. The default memory placement requires
-PSRAM; internal placement can be chosen explicitly for sufficiently small captures.
-Build with ESPHome 2026.12.0 or newer and Python 3.12 or newer.
-The screenshot uses public display-owner APIs: a complete LVGL refresh, or
-coherent driver-owned framebuffer readback when the display advertises it.
-Home Assistant, VoIP Stack, Audio Stack and Intercom are not required. The
-optional MIPI backend is compiled only for a configured readback-capable display;
-it never obtains a live framebuffer pointer or accesses private driver fields.
+![A ghost escapes an ESP32 display. The screenshot on the laptop catches it red-handed.](docs/images/screenshot-overview.png)
+
+**The bug disappeared the moment you walked over. This time you have a picture.**
+
+Take a screenshot of your ESPHome display on demand. Open the latest JPEG
+in a browser or [show it in Home Assistant](#optional-home-assistant-capture-and-view-with-one-click). The image stays
+available until the next successful capture.
+
+You need ESPHome 2026.12.0 or newer, Python 3.12 or newer, ESP-IDF and
+a network connection. The default configuration uses PSRAM. For small
+screens you can also choose internal memory.
 
 ## Capture the visible composition
 

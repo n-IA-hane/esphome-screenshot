@@ -10,9 +10,6 @@
 
 ## 2026.12.0-dev
 
-- Preserve the standalone Core 10 compatibility gate and add four actual MIPI
-  provider code-generation cases against the coordinated official Core 373.
-  Require the selected source identities and reject skipped cases in that gate.
 - Automatically select the display's public coherent MIPI readback from
   `lvgl_id` when that capability is advertised. Capture composed P4 UI and direct
   renderer video without requesting a redraw or exposing a framebuffer pointer.
