@@ -1,3 +1,8 @@
+# From https://github.com/n-IA-hane/esphome-screenshot
+# If my work has helped you, please consider a donation.
+# Your support helps me maintain this project and build new ones.
+# https://github.com/sponsors/n-IA-hane
+
 # Optional fragment for existing ESP32-P4 ESP-IDF firmware with PSRAM, network
 # connectivity and an RGB565 LVGL instance whose ID is ui.
 # The application keeps its display provider. Composed direct video needs
