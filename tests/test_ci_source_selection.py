@@ -10,7 +10,7 @@ def test_real_mipi_job_uses_the_existing_source_authority_and_requires_four_case
     workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
     assert all(step.get("with", {}).get("python-version") != "3.14.2"
                for job in workflow["jobs"].values() for step in job["steps"])
-    assert "ab3a972e4143dc1e7255253b0943829ee3fae25b.tar.gz" in (
+    assert "96ac1ea5ace2297abaa705608b70e30861b324ae.tar.gz" in (
         ROOT / "requirements-dev.txt"
     ).read_text()
     for kind in ("host", "firmware"):

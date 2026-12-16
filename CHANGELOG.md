@@ -1,15 +1,18 @@
 # Changelog
 
-## Unreleased
+## 2026.12.1
 
 - **Breaking change.** Screenshot requires ESPHome 2026.12.0 or newer.
   Update the builder before rebuilding standalone firmware. CI uses
-  2026.12.0b3 for both standalone and coordinated checks.
+  2026.12.0 for both standalone and coordinated checks.
 - Cover ESPHome's new native HTTP 503 mapping and preserve the screenshot
   endpoint's HTTP 410 and 503 responses across releases.
 
-## 2026.12.0-dev
+## 2026.12.0
 
+- Preserve the standalone Core 10 compatibility gate and add four actual MIPI
+  provider code-generation cases against the coordinated official Core 373.
+  Require the selected source identities and reject skipped cases in that gate.
 - Automatically select the display's public coherent MIPI readback from
   `lvgl_id` when that capability is advertised. Capture composed P4 UI and direct
   renderer video without requesting a redraw or exposing a framebuffer pointer.

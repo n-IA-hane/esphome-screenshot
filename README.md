@@ -8,8 +8,9 @@ Take a screenshot of your ESPHome display on demand. Open the latest JPEG
 in a browser or [show it in Home Assistant](#optional-home-assistant-capture-and-view-with-one-click). The image stays
 available until the next successful capture.
 
-You need ESPHome 2026.12.0 or newer, Python 3.12 or newer, ESP-IDF and
-a network connection. The default configuration uses PSRAM. For small
+**Stable release [2026.12.1](CHANGELOG.md#2026121)** requires ESPHome 2026.12.0
+or newer, ESP-IDF and a network connection. For ESPHome 2026.12.0, use
+Python 3.12 through 3.15. The default configuration uses PSRAM. For small
 screens you can also choose internal memory.
 
 ## Why use `lvgl_id` for a framebuffer screenshot?
@@ -50,7 +51,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/n-IA-hane/esphome-screenshot
-      ref: dev
+      ref: main
       path: esphome/components
     components: [esp_screenshot]
 
@@ -331,15 +332,14 @@ implement a second capture engine and is optional for firmware without the API.
 An ordinary automation can call `esp_screenshot.capture` directly instead.
 
 For a remote checkout, use the Git source with `path: esphome/components` shown
-above. `main` is the default branch and `dev` is the development branch.
-For the coordinated VoIP Stack preview, use the screenshot commit in the
-[release source manifest](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.1-dev).
+above. The `main` branch tracks stable releases. For VoIP Stack 2026.12.1,
+use the screenshot commit listed in its release source manifest.
 Standalone projects should pin an appropriate reviewed ref for their deployment.
 The native package also supports the standard remote package include:
 
 ```yaml
 packages:
-  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@dev
+  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@main
 ```
 
 The configured endpoint can be opened directly in a browser after capture:
@@ -357,9 +357,9 @@ python -m esphome config examples/lvgl-s3.yaml
 python -m esphome compile examples/lvgl-s3.yaml
 ```
 
-CI uses ESPHome 2026.12.0b3 for host checks, the ESP32-S3 SDK build and
-the four coordinated MIPI code generation cases. This beta satisfies the
-2026.12.0 minimum and selects ESP-IDF 6.1.1.
+CI uses ESPHome 2026.12.0 for host checks, the ESP32-S3 SDK build and
+the four coordinated MIPI code generation cases. ESPHome 2026.12.0
+recommends ESP-IDF 6.1.1.
 
 ## Verification
 
