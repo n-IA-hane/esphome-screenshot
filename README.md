@@ -333,7 +333,7 @@ An ordinary automation can call `esp_screenshot.capture` directly instead.
 For a remote checkout, use the Git source with `path: esphome/components` shown
 above. `main` is the default branch and `dev` is the development branch.
 For the coordinated VoIP Stack preview, use the screenshot commit in the
-[release source manifest](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.0-dev).
+[release source manifest](https://github.com/n-IA-hane/esphome-intercom/releases/tag/v2026.12.1-dev).
 Standalone projects should pin an appropriate reviewed ref for their deployment.
 The native package also supports the standard remote package include:
 
