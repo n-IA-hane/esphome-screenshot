@@ -63,6 +63,7 @@ public:
   void dump_state();
   void on_shutdown() override;
   bool capture();
+  bool capture(bool only_if_changed);
   bool canHandle(AsyncWebServerRequest *request) const override;
   void handleRequest(AsyncWebServerRequest *request) override;
 
@@ -101,7 +102,7 @@ protected:
   int writing_slot_{-1};
   std::atomic_bool busy_{false}, requested_{false}, completed_{false},
       stopping_{false};
-  bool encode_success_{false};
+  bool encode_success_{false}, only_if_changed_{false}, unchanged_{false};
   jpeg_enc_handle_t encoder_{nullptr};
   TaskHandle_t worker_handle_{nullptr};
   StaticTask_t worker_tcb_{};
@@ -117,11 +118,13 @@ protected:
 
 template <typename... Ts> class CaptureAction : public Action<Ts...> {
 public:
-  explicit CaptureAction(EspScreenshot *parent) : parent_(parent) {}
-  void play(const Ts &...args) override { this->parent_->capture(); }
+  explicit CaptureAction(EspScreenshot *parent, bool only_if_changed = false)
+      : parent_(parent), only_if_changed_(only_if_changed) {}
+  void play(const Ts &...args) override { this->parent_->capture(this->only_if_changed_); }
 
 protected:
   EspScreenshot *parent_;
+  bool only_if_changed_;
 };
 
 } // namespace esphome::esp_screenshot

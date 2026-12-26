@@ -391,7 +391,7 @@ struct EspScreenshot {
  SnapshotSlots slots_{};int writing_slot_=-1;void *worker_handle_=this,*mutex_=this;
  bool failed=false,copy_available=true,encode_success_=false,loop_enabled=false,preallocate_buffers_=true;
  unsigned width_=8,height_=8;size_t jpeg_size_[2]{};char capture_id_[2][18]{};
- bool capture();void cancel_capture_(const char*);void loop();
+ bool only_if_changed_=false,unchanged_=false;bool capture();bool capture(bool);void cancel_capture_(const char*);void loop();
  void publish_status_(const std::string&);void publish_error_(const char*);
  bool is_failed(){return failed;}
  bool copy_display_(){return copy_available;}

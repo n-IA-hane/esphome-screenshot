@@ -174,6 +174,19 @@ image proxy. There is no periodic image capture or image-fetch polling. Use the
 image entity directly in the card, as above, so Home Assistant adds its image
 state to the browser URL for cache invalidation.
 
+### Refresh only changed images
+
+The optional package also exposes `take_screenshot_if_changed`. Use this
+action for a visible remote panel. Each request captures and encodes the
+screen locally. The worker compares the JPEG bytes with the current image
+before publishing. An identical image keeps its capture ID, so a Template
+Image helper can reuse its cached image. The ordinary screenshot action
+still forces a fresh ID. Neither action writes an image archive.
+
+For a custom action, set `only_if_changed: true` next to `id` under
+`esp_screenshot.capture`. Keep requests sequential and stop when the
+viewer closes. Display refresh and software encoding still cost CPU time.
+
 ### Authenticated HTTP endpoint
 
 If web server authentication is configured, the screenshot endpoint inherits

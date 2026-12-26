@@ -184,9 +184,10 @@ async def to_code(config):
 @automation.register_action(
     "esp_screenshot.capture",
     CaptureAction,
-    cv.Schema({cv.Required(CONF_ID): cv.use_id(EspScreenshot)}),
+    cv.Schema({cv.Required(CONF_ID): cv.use_id(EspScreenshot),
+               cv.Optional("only_if_changed", default=False): cv.boolean}),
     synchronous=True,
 )
 async def capture_to_code(config, action_id, template_arg, args):
     parent = await cg.get_variable(config[CONF_ID])
-    return cg.new_Pvariable(action_id, template_arg, parent)
+    return cg.new_Pvariable(action_id, template_arg, parent, config["only_if_changed"])

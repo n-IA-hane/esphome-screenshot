@@ -159,7 +159,9 @@ void EspScreenshot::publish_error_(const char *reason) {
     this->capture_status_sensor_->publish_state(std::string("Error: ") + reason);
 }
 
-bool EspScreenshot::capture() {
+bool EspScreenshot::capture() { return this->capture(false); }
+
+bool EspScreenshot::capture(bool only_if_changed) {
   if (this->is_failed())
     return false;
   if (this->worker_handle_ == nullptr || this->stopping_.load()) {
@@ -172,7 +174,10 @@ bool EspScreenshot::capture() {
     this->publish_status_("Busy");
     return false;
   }
-  this->publish_status_("Capturing");
+  this->only_if_changed_ = only_if_changed;
+  this->unchanged_ = false;
+  if (!only_if_changed)
+    this->publish_status_("Capturing");
   this->requested_.store(true, std::memory_order_release);
   this->enable_loop_soon_any_context();
   return true;
@@ -211,14 +216,16 @@ void EspScreenshot::loop() {
   }
   if (this->completed_.exchange(false, std::memory_order_acq_rel)) {
     if (this->encode_success_) {
-      if (this->capture_id_sensor_ != nullptr)
+      if (!this->unchanged_ && this->capture_id_sensor_ != nullptr)
         this->capture_id_sensor_->publish_state(
             this->capture_id_[this->writing_slot_]);
       ESP_LOGD(TAG, "Captured %ux%u, %u JPEG bytes", this->width_,
                this->height_, unsigned(this->jpeg_size_[this->writing_slot_]));
       this->writing_slot_ = -1;
       this->busy_.store(false, std::memory_order_release);
-      this->publish_status_("Ready");
+      if (!this->unchanged_ || (this->capture_status_sensor_ != nullptr &&
+                               this->capture_status_sensor_->state != "Ready"))
+        this->publish_status_("Ready");
     } else {
       this->cancel_capture_("JPEG encoding failed or exceeded max_jpeg_size");
     }
@@ -300,7 +307,26 @@ void EspScreenshot::worker_() {
                             size_t(size) <= this->jpeg_capacity_;
     if (!this->preallocate_buffers_)
       this->release_capture_buffers_();
-    if (this->encode_success_) {
+    if (this->encode_success_ && this->only_if_changed_) {
+      // The sole writer cannot retire the published image until it publishes.
+      // Compare the actual wire bytes outside the HTTP publication lock.
+      xSemaphoreTake(this->mutex_, portMAX_DELAY);
+      const int previous = this->slots_.acquire();
+      xSemaphoreGive(this->mutex_);
+      if (previous >= 0) {
+        this->unchanged_ = this->jpeg_size_[previous] == size_t(size) &&
+            std::memcmp(this->jpeg_[previous], this->jpeg_[index], size_t(size)) == 0;
+        xSemaphoreTake(this->mutex_, portMAX_DELAY);
+        this->slots_.release(previous);
+        if (this->unchanged_) {
+          this->slots_.cancel_write();
+          if (!this->preallocate_buffers_)
+            this->reap_retired_images_();
+        }
+        xSemaphoreGive(this->mutex_);
+      }
+    }
+    if (this->encode_success_ && !this->unchanged_) {
       if (!this->preallocate_buffers_) {
         // Only the reserved writer can reference this pointer. A failed
         // shrink leaves that original allocation valid and unpublished.

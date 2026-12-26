@@ -151,6 +151,11 @@ int main(){
  assert(status.state=="Ready"&&!p.pixels_&&platform::bytes()==6144+50);
  const auto first_id=id.state;auto *first=p.jpeg_[p.current()];assert(platform::allocations.at(first).bytes==50);
 
+ const auto events=status.history.size();
+ --platform::pattern;
+ assert(p.capture(true));p.loop();p.encode();
+ assert(id.state==first_id&&p.jpeg_[p.current()]==first&&status.history.size()==events);
+ assert(!p.busy_&&platform::bytes()==6194);
  // Total admission failure and an allocation race preserve the current ID/data.
  auto before=platform::calls;platform::budget=platform::bytes()+128+4096-1;
  assert(p.capture());p.loop();assert(!p.busy_&&id.state==first_id&&platform::calls==before&&p.jpeg_[p.current()]==first);
