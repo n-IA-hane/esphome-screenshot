@@ -129,7 +129,7 @@ esp_screenshot:
   id: screen_capture
   lvgl_id: ui
   capture_scale: 2
-  preallocate_buffers: false
+  preallocate_buffers: true
   max_jpeg_size: 262144
 ```
 
@@ -142,7 +142,12 @@ The panel and touch coordinates keep their original resolution. A remote
 viewer can read `id(screen_capture).get_capture_scale()` in an ESPHome lambda
 to convert image coordinates to logical pixels after undoing any extra rotation.
 
-At this size, on-demand capture needs 512,000 contiguous bytes for RGB565
+At this size the default preallocation reserves 1,036,288 bytes at boot
+for RGB565 and both JPEG slots. Frequent captures reuse these buffers.
+This avoids requesting a large contiguous block after camera or audio use.
+Check that other features still have enough room when first activated.
+
+With `preallocate_buffers: false`, on-demand capture needs 512,000 contiguous bytes for RGB565
 and 262,144 bytes for the JPEG writer, or 774,144 bytes total. The worker,
 encoder and previously published JPEG are additional. A rejected capture
 preserves the last image and its ID.

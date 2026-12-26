@@ -23,10 +23,10 @@ esp_screenshot:
   path: screen
   quality: 85
   max_jpeg_size: 262144
-  # For a 640x400 snapshot of a 1280x800 panel, enable both options below
+  # For a 640x400 snapshot of a 1280x800 panel, enable the settings below
   # with a MIPI DSI driver that advertises half-resolution RGB565 readback.
   # capture_scale: 2
-  # preallocate_buffers: false
+  # preallocate_buffers: true
   capture_id:
     name: Screenshot ID
   capture_status:
