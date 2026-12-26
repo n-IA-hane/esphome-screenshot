@@ -13,6 +13,40 @@ or newer, ESP-IDF and a network connection. For ESPHome 2026.12.0, use
 Python 3.12 through 3.15. The default configuration uses PSRAM. For small
 screens you can also choose internal memory.
 
+## Control the screen from Home Assistant
+
+[ESP Remote Desktop](https://github.com/n-IA-hane/esphome-lvgl-touch#quick-start)
+pairs this component with **ESPHome LVGL Touch**. You see the ESP's own screen
+in a dashboard card. Tap the lamp, drag the brightness slider or hold the
+night preset. The ESP runs the widget callbacks and sends back the result.
+
+<p align="center">
+  <a href="https://github.com/n-IA-hane/esphome-lvgl-touch">
+    <img src="https://raw.githubusercontent.com/n-IA-hane/esphome-lvgl-touch/dev/docs/images/remote-desktop.gif" width="370" alt="ESP Remote Desktop controlling a lamp on a simulated LVGL display">
+  </a>
+</p>
+
+*Demo with the standalone card and desktop LVGL. The lamp and network
+transport are simulated.*
+
+Already using the [Template Image helper](#optional-home-assistant-capture-and-view-with-one-click)?
+Keep the helper, display and screenshot component. For Live mode use this
+repository's **dev** component and package together. Merge the touch package
+into the same block.
+
+```yaml
+packages:
+  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@dev
+  remote_touch: github://n-IA-hane/esphome-lvgl-touch/packages/touch.yaml@dev
+```
+
+[Install the card](https://github.com/n-IA-hane/esphome-lvgl-touch#install-the-card)
+and select your device and image. Live mode uses
+[`take_screenshot_if_changed`](#refresh-only-changed-images) so an unchanged
+frame keeps its ID. Input is optional. Only add it to displays you want to
+operate remotely. The native API carries gestures and the HTTP endpoint
+serves the JPEG. See [access and privacy](https://github.com/n-IA-hane/esphome-lvgl-touch/blob/dev/docs/GUIDE.md#access-and-privacy).
+
 ## Why use `lvgl_id` for a framebuffer screenshot?
 
 **`lvgl_id` tells ESPHome which UI you want to capture.** During code generation,
@@ -340,8 +374,8 @@ packages:
       screenshot_id: screen_capture
 ```
 
-This package adds one template button and one native API action. It does not
-implement a second capture engine and is optional for firmware without the API.
+The dev package adds a template button and two native API actions for forced
+and change-aware capture. Both use the same capture engine.
 An ordinary automation can call `esp_screenshot.capture` directly instead.
 
 For a remote checkout, use the Git source with `path: esphome/components` shown
