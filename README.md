@@ -17,17 +17,17 @@ screens you can also choose internal memory.
 
 [ESP Remote Desktop](https://github.com/n-IA-hane/esphome-lvgl-touch#quick-start)
 pairs this component with **ESPHome LVGL Touch**. You see the ESP's own screen
-in a dashboard card. Tap the lamp, drag the brightness slider or hold the
-night preset. The ESP runs the widget callbacks and sends back the result.
+in a dashboard card. Watch the assistant, swipe to Contacts and hold a name to
+choose a number. The ESP runs the widget callbacks and sends back the result.
 
 <p align="center">
   <a href="https://github.com/n-IA-hane/esphome-lvgl-touch">
-    <img src="https://raw.githubusercontent.com/n-IA-hane/esphome-lvgl-touch/dev/docs/images/remote-desktop.gif" width="370" alt="ESP Remote Desktop controlling a lamp on a simulated LVGL display">
+    <img src="https://raw.githubusercontent.com/n-IA-hane/esphome-lvgl-touch/dev/docs/images/ws3-remote.gif" width="370" alt="ESP Remote Desktop showing the WS3 assistant, a swipe and the number picker">
   </a>
 </p>
 
-*Demo with the standalone card and desktop LVGL. The lamp and network
-transport are simulated.*
+*The assistant frames come from the physical WS3. The contact list and call
+are simulated with fictional numbers.*
 
 Already using the [Template Image helper](#optional-home-assistant-capture-and-view-with-one-click)?
 Keep the helper, display and screenshot component. For Live mode use this
