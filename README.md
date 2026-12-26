@@ -114,6 +114,41 @@ The [P4 example](examples/p4-mipi-dsi.yaml) uses `lvgl_id: ui` and reserves
 262144 bytes per JPEG slot. Keep your existing display driver. If it provides
 `copy_frame_buffer_rgb565` and advertises readback, no extra setting is needed.
 
+### Capture a large MIPI DSI panel at half size
+
+For a 1280 × 800 display, a full RGB565 snapshot needs 2,048,000 contiguous
+bytes before JPEG compression. Reducing the JPEG quality cannot shrink that
+snapshot. A driver with half-resolution readback can copy the composed frame
+straight into a 640 × 400 buffer, including video drawn outside LVGL.
+
+With the **dev** screenshot component and a compatible MIPI DSI driver, add
+these settings to your existing `esp_screenshot` block.
+
+```yaml
+esp_screenshot:
+  id: screen_capture
+  lvgl_id: ui
+  capture_scale: 2
+  preallocate_buffers: false
+  max_jpeg_size: 262144
+```
+
+`capture_scale` defaults to `1` for full size. The only other value, `2`,
+halves both dimensions. The selected display must advertise
+`copy_frame_buffer_rgb565_half` and both dimensions must be even. ESPHome
+rejects this option for LVGL redraw and drivers with only full-size readback.
+An additional rotation of 90 or 270 degrees produces a 400 × 640 JPEG.
+The panel and touch coordinates keep their original resolution. A remote
+viewer can read `id(screen_capture).get_capture_scale()` in an ESPHome lambda
+to convert image coordinates to logical pixels after undoing any extra rotation.
+
+At this size, on-demand capture needs 512,000 contiguous bytes for RGB565
+and 262,144 bytes for the JPEG writer, or 774,144 bytes total. The worker,
+encoder and previously published JPEG are additional. A rejected capture
+preserves the last image and its ID.
+
+### Trigger a capture
+
 Use the button above or include [the screenshot package](packages/screenshot.yaml).
 The package adds **Take screenshot** and the `take_screenshot` native API
 action. It defaults to `screen_capture`. Pass `screenshot_id` if your component
@@ -258,7 +293,8 @@ JPEG slot until the synchronous response finishes. A later capture cannot
 reuse a slot that a reader still owns. When both slots are occupied, another
 capture returns busy instead of allocating more memory.
 
-Approximate image payload reservation with the default preallocation is:
+Use the output JPEG dimensions for `width` and `height`. With the default
+preallocation, the image payload reservation is approximately
 
 ```text
 width * height * 2 + 2 * max_jpeg_size bytes

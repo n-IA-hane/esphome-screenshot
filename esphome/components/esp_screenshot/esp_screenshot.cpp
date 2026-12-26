@@ -66,6 +66,16 @@ void EspScreenshot::setup() {
     this->fail_setup_("Display dimensions are unavailable or exceed 4096 pixels");
     return;
   }
+#ifdef USE_ESP_SCREENSHOT_MIPI_HALF
+  if (this->capture_scale_ == 2) {
+    if (this->mipi_display_ == nullptr || this->width_ % 2 || this->height_ % 2) {
+      this->fail_setup_("Half-resolution capture requires even MIPI display dimensions");
+      return;
+    }
+    this->width_ /= 2;
+    this->height_ /= 2;
+  }
+#endif
   const uint32_t buffer_caps =
       MALLOC_CAP_8BIT |
       (this->buffer_in_psram_ ? MALLOC_CAP_SPIRAM : MALLOC_CAP_INTERNAL);
@@ -237,11 +247,17 @@ bool EspScreenshot::copy_display_() {
 #ifdef USE_ESP_SCREENSHOT_MIPI
   if (this->mipi_display_ != nullptr) {
     const bool quarter_turn = this->rotation_ == 90 || this->rotation_ == 270;
-    if (this->mipi_display_->get_width() != (quarter_turn ? this->height_ : this->width_) ||
-        this->mipi_display_->get_height() != (quarter_turn ? this->width_ : this->height_))
+    const unsigned scale = this->get_capture_scale();
+    if (unsigned(this->mipi_display_->get_width()) != scale * (quarter_turn ? this->height_ : this->width_) ||
+        unsigned(this->mipi_display_->get_height()) != scale * (quarter_turn ? this->width_ : this->height_))
       return false;
     // Copy the last composed driver frame, including direct video. Requesting
     // an LVGL refresh here would repaint over that composition before capture.
+#ifdef USE_ESP_SCREENSHOT_MIPI_HALF
+    if (scale == 2)
+      return this->mipi_display_->copy_frame_buffer_rgb565_half(
+          this->pixels_, this->pixel_size_, static_cast<display::DisplayRotation>(this->rotation_));
+#endif
     return this->mipi_display_->copy_frame_buffer_rgb565(
         this->pixels_, this->pixel_size_, static_cast<display::DisplayRotation>(this->rotation_));
   }

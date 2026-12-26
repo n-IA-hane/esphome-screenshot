@@ -25,6 +25,7 @@ CONF_MIPI_DSI_ID = "mipi_dsi_id"
 CONF_LVGL_ID = "lvgl_id"
 CONF_CAPTURE_ID = "capture_id"
 CONF_CAPTURE_STATUS = "capture_status"
+CONF_CAPTURE_SCALE = "capture_scale"
 CONF_MAX_JPEG_SIZE = "max_jpeg_size"
 CONF_PATH = "path"
 CONF_TASK_CORE = "task_core"
@@ -51,6 +52,12 @@ def _stack_size(value):
     return size
 
 
+def _capture_scale(value):
+    if isinstance(value, bool):
+        raise cv.Invalid("capture_scale must be 1 or 2")
+    return cv.one_of(1, 2, int=True)(value)
+
+
 ns = cg.esphome_ns.namespace("esp_screenshot")
 EspScreenshot = ns.class_("EspScreenshot", cg.Component)
 CaptureAction = ns.class_("CaptureAction", automation.Action)
@@ -67,6 +74,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_MIPI_DSI_ID): cv.use_id(display_component.Display),
             cv.Optional(CONF_LVGL_ID): cv.use_id(LvglComponent),
             cv.Optional(CONF_ROTATION, default=0): display_component.validate_rotation,
+            cv.Optional(CONF_CAPTURE_SCALE, default=1): _capture_scale,
             cv.Optional(CONF_CAPTURE_ID): text_sensor.text_sensor_schema(
                 icon="mdi:camera"
             ),
@@ -124,6 +132,12 @@ def _validate_paths(config):
             )
         if targets:
             config[CONF_FRAMEBUFFER_DISPLAY_ID] = targets[0]
+    if config.get(CONF_CAPTURE_SCALE) == 2:
+        half_ids = CORE.data.get("mipi_dsi", {}).get("framebuffer_half_readback_ids", [])
+        if str(config.get(CONF_FRAMEBUFFER_DISPLAY_ID)) not in {str(id_) for id_ in half_ids}:
+            raise cv.Invalid(
+                "capture_scale: 2 requires a MIPI DSI display with half-resolution RGB565 readback"
+            )
     # Both backends supply logical pixels. The requested output rotation is
     # additional; never add the LVGL or display owner's rotation here.
     if (
@@ -164,6 +178,9 @@ async def to_code(config):
         display = await cg.get_variable(config[CONF_FRAMEBUFFER_DISPLAY_ID])
         cg.add(var.set_mipi_display(display))
         cg.add_define("USE_ESP_SCREENSHOT_MIPI")
+        if config[CONF_CAPTURE_SCALE] == 2:
+            cg.add_define("USE_ESP_SCREENSHOT_MIPI_HALF")
+            cg.add(var.set_capture_scale(2))
     else:
         display = await cg.get_variable(config[CONF_LVGL_ID])
         cg.add(var.set_lvgl(display))

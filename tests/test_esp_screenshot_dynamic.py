@@ -104,6 +104,12 @@ namespace mipi_dsi {struct MipiDsi {
  std::function<bool(uint8_t*,size_t,display::DisplayRotation)> readback;
  unsigned get_width(){return width;}unsigned get_height(){return height;}
  bool copy_frame_buffer_rgb565(uint8_t *out,size_t bytes,display::DisplayRotation rotation){++copies;if(!copyable)return false;if(readback)return readback(out,bytes,rotation);std::memset(out,0x55,bytes);return true;}
+#ifdef TEST_MIPI_HALF_PROVIDER
+ unsigned half_copies=0;
+ bool copy_frame_buffer_rgb565_half(uint8_t *out,size_t bytes,display::DisplayRotation rotation){
+  ++half_copies;return copyable&&readback(out,bytes,rotation);
+ }
+#endif
 };}
 }
 struct AsyncWebServerResponse {

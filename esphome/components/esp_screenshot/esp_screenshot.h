@@ -50,6 +50,12 @@ public:
     this->capture_status_sensor_ = sensor;
   }
   void set_rotation(uint16_t rotation) { this->rotation_ = rotation; }
+#ifdef USE_ESP_SCREENSHOT_MIPI_HALF
+  void set_capture_scale(uint8_t scale) { this->capture_scale_ = scale; }
+  uint8_t get_capture_scale() const { return this->capture_scale_; }
+#else
+  uint8_t get_capture_scale() const { return 1; }
+#endif
 #ifdef USE_ESP_SCREENSHOT_LVGL
   void set_lvgl(lvgl::LvglComponent *display) { this->lvgl_ = display; }
 #endif
@@ -86,6 +92,9 @@ protected:
 #endif
 #ifdef USE_ESP_SCREENSHOT_MIPI
   mipi_dsi::MipiDsi *mipi_display_{nullptr};
+#endif
+#ifdef USE_ESP_SCREENSHOT_MIPI_HALF
+  uint8_t capture_scale_{1};
 #endif
   uint16_t rotation_{0};
   web_server_base::WebServerBase *web_server_{nullptr};
