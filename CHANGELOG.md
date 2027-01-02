@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027.1.0
+
+- See and use the ESP's own screen from a Home Assistant dashboard. Live mode
+  works with [ESPHome LVGL Touch](https://github.com/n-IA-hane/esphome-lvgl-touch#quick-start).
+  Both components can be added to any ESPHome firmware with an LVGL display.
+- Use `take_screenshot_if_changed` to publish a picture only when the screen
+  has changed. The ordinary action still publishes every capture.
+- Capture large MIPI displays at half size with `capture_scale: 2`. The display
+  driver must support half-resolution readback. See
+  [the setup](README.md#capture-a-large-mipi-dsi-panel-at-half-size).
+
 ## 2026.12.1
 
 - **Breaking change.** Screenshot requires ESPHome 2026.12.0 or newer.

@@ -8,7 +8,7 @@ Take a screenshot of your ESPHome display on demand. Open the latest JPEG
 in a browser or [show it in Home Assistant](#optional-home-assistant-capture-and-view-with-one-click). The image stays
 available until the next successful capture.
 
-**Stable release [2026.12.1](CHANGELOG.md#2026121)** requires ESPHome 2026.12.0
+**Stable release [2027.1.0](CHANGELOG.md#202710)** requires ESPHome 2026.12.0
 or newer, ESP-IDF and a network connection. For ESPHome 2026.12.0, use
 Python 3.12 through 3.15. The default configuration uses PSRAM. For small
 screens you can also choose internal memory.
@@ -30,13 +30,12 @@ choose a number. The ESP runs the widget callbacks and sends back the result.
 are simulated with fictional numbers.*
 
 Already using the [Template Image helper](#optional-home-assistant-capture-and-view-with-one-click)?
-Keep the helper, display and screenshot component. For Live mode use this
-repository's **dev** component and package together. Merge the touch package
+Keep the helper, display and screenshot component. For Live mode merge the touch package
 into the same block.
 
 ```yaml
 packages:
-  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@dev
+  screenshot: github://n-IA-hane/esphome-screenshot/packages/screenshot.yaml@main
   remote_touch: github://n-IA-hane/esphome-lvgl-touch/packages/touch.yaml@dev
 ```
 
@@ -121,7 +120,7 @@ bytes before JPEG compression. Reducing the JPEG quality cannot shrink that
 snapshot. A driver with half-resolution readback can copy the composed frame
 straight into a 640 × 400 buffer, including video drawn outside LVGL.
 
-With the **dev** screenshot component and a compatible MIPI DSI driver, add
+With a compatible MIPI DSI driver, add
 these settings to your existing `esp_screenshot` block.
 
 ```yaml
@@ -420,8 +419,8 @@ and change-aware capture. Both use the same capture engine.
 An ordinary automation can call `esp_screenshot.capture` directly instead.
 
 For a remote checkout, use the Git source with `path: esphome/components` shown
-above. The `main` branch tracks stable releases. For VoIP Stack 2026.12.1,
-use the screenshot commit listed in its release source manifest.
+above. The `main` branch tracks stable releases. Each VoIP Stack
+release lists the screenshot commit it was built with.
 Standalone projects should pin an appropriate reviewed ref for their deployment.
 The native package also supports the standard remote package include:
 
